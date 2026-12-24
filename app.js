@@ -70,7 +70,23 @@ database.then(() => {
   server.listen(PORT, production ? "0.0.0.0" : "127.0.0.1", () => {
     console.log('Server running on port ' + server.address().port);
   });
-}).catch(() => {
-  console.error("Database connection failed. Check MONGO_URI and network access.");
+}).catch((error) => {
+  // Never log connection strings, hostnames or raw driver errors.
+  const details = [error, error.cause];
+  for (const server of error.reason?.servers?.values?.() || []) {
+    details.push(server.error, server.error?.cause);
+  }
+  const messages = details.map(e => e?.message).join(" ");
+  const categories = [
+    [/authenticat|bad auth|unauthorized/i, "authentication rejected"],
+    [/ENOTFOUND|ENODATA|querySrv|EAI_AGAIN/i, "DNS or SRV lookup failed"],
+    [/ECONNREFUSED/i, "connection refused"],
+    [/TLS|SSL|certificate/i, "TLS handshake failed"],
+    [/invalid scheme|invalid connection|URI malformed|must be escaped/i, "invalid URI"],
+    [/timed out|ETIMEDOUT|whitelist|allowlist/i, "server unreachable or network access restricted"],
+  ];
+  const reason = categories.find(([pattern]) => pattern.test(messages))?.[1];
+  console.error("Database connection failed:", reason || "check MongoDB configuration");
+
   process.exit(1);
 });
