@@ -1,3 +1,4 @@
+const ROOM_ID = document.querySelector("[data-room-id]").dataset.roomId;
 const socket = io();
 
 const localVideo = document.getElementById("localVideo");
@@ -22,10 +23,14 @@ async function init() {
     });
 
     localVideo.srcObject = localStream;
+    document.getElementById("mediaStatus").textContent = "";
+    document.querySelectorAll(".controls button:disabled").forEach(button => {
+      button.disabled = false;
+    });
 
     if (socket.connected) socket.emit("join-room", ROOM_ID);
   } catch (error) {
-    alert("Camera or microphone permission denied");
+    document.getElementById("mediaStatus").textContent = "Camera or microphone unavailable. Check device permissions and reload.";
     console.log(error);
   }
 }
@@ -90,19 +95,26 @@ socket.on("ice-candidate", async (data) => {
   }
 });
 
-function toggleMic() {
-  const audioTrack = localStream.getAudioTracks()[0];
-  audioTrack.enabled = !audioTrack.enabled;
+function toggleMic(button) {
+  const track = localStream.getAudioTracks()[0];
+  track.enabled = !track.enabled;
+  button.textContent = track.enabled ? "Mute mic" : "Unmute mic";
 }
 
-function toggleCamera() {
-  const videoTrack = localStream.getVideoTracks()[0];
-  videoTrack.enabled = !videoTrack.enabled;
+function toggleCamera(button) {
+  const track = localStream.getVideoTracks()[0];
+  track.enabled = !track.enabled;
+  button.textContent = track.enabled ? "Turn camera off" : "Turn camera on";
 }
 
-function copyRoomId() {
-  navigator.clipboard.writeText(ROOM_ID);
-  alert("Room ID copied");
+async function copyRoomId(button) {
+  try {
+    await navigator.clipboard.writeText(ROOM_ID);
+    button.textContent = "Copied!";
+    setTimeout(() => { button.textContent = "Copy room ID"; }, 2000);
+  } catch {
+    document.getElementById("mediaStatus").textContent = "Select the room ID above to copy it manually.";
+  }
 }
 
 function sendMessage() {

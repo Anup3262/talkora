@@ -4,9 +4,9 @@ One-to-one video calls with in-call chat. Create a room, share its ID and talk f
 
 [Browser WebRTC client](public/js/room.js) · [Room events](roomSocket.js) · [Session setup](app.js)
 
-![Talkora dashboard with sample data](docs/dashboard.png)
+![Talkora welcome screen](docs/welcome.png)
 
-[Watch the interface walkthrough](docs/walkthrough.mp4) · [Sign in](docs/login.png) · [Registration](docs/register.png)
+[Watch the interface walkthrough](docs/walkthrough.mp4) · [Dashboard](docs/dashboard.png) · [Sign in](docs/login.png) · [Registration](docs/register.png)
 
 Captured from the local interface using fictional data. The silent video shows navigation and form entry with simulated responses.
 
@@ -68,3 +68,8 @@ Run `node --test test/roomSocket.test.js` for isolated room and chat tests. Thes
 - The client uses STUN only. Some networks require a TURN relay.
 - Camera and microphone access requires localhost or HTTPS. Use HTTPS when testing across devices.
 - Sessions use the default in-memory store. Restarting the server signs users out.
+
+
+## Design credits
+
+The [community login concept](https://www.figma.com/design/1FW8vWMrvdEfFggBgQKtqc/) inspired the welcome screen. Decorative portraits come from [Unsplash](https://unsplash.com/license). Each filename in [portraits](public/portraits) contains the source image ID.
