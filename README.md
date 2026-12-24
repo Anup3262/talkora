@@ -1,145 +1,64 @@
-Talkora — Real-Time Video Calling Platform
-[!Node.js](https://nodejs.org/)
-[!Express](https://expressjs.com/)
-[!MongoDB](https://www.mongodb.com/)
-[!Socket.IO](https://socket.io/)
-[!WebRTC](https://webrtc.org/)
-[!License: MIT](LICENSE)
-A full-stack, real-time video calling web app. Users register, log in, create or join meeting rooms, and get low-latency peer-to-peer audio/video calls with in-call text chat — no plugins, just the browser.
-Status: Working 1:1 video calls + chat. See Known limitations for what's next.
+# Talkora
 
-✨ Features
-User authentication — register/login with bcrypt-hashed passwords (10 salt rounds) and server-side sessions
-Meeting rooms — create rooms with unguessable UUID v4 IDs, or join via a shared room ID
-1:1 video & audio calls — true peer-to-peer media via WebRTC (RTCPeerConnection), no media server in the middle
-In-call chat — real-time messaging relayed over Socket.IO
-Call controls — mute mic, toggle camera, copy room ID, leave meeting
-Meeting history — dashboard lists rooms you created or joined, newest first
-Session-protected routes — dashboard and rooms require login
+One-to-one video calls with in-call chat. Create a room, share its ID and talk from two browsers. Participants can mute their microphones, switch cameras on or off and revisit rooms from the dashboard.
 
-🛠 Tech Stack
-Layer
-Technology
-Runtime
-Node.js + Express 5
-Real-time signaling
-Socket.IO
-Media
-WebRTC (P2P mesh), Google public STUN
-Database
-MongoDB + Mongoose (users, meetings)
-Auth
-bcrypt + express-session
-Views
-EJS (server-rendered)
-Frontend
-Vanilla JS, HTML, CSS
+[Browser WebRTC client](public/js/room.js) · [Room events](roomSocket.js) · [Session setup](app.js)
 
-🏗 Architecture
-Talkora uses a mesh P2P topology: the Node.js server handles signaling only (exchanging SDP offers/answers and ICE candidates over Socket.IO). Audio/video streams flow directly between the two browsers — the server never sees media, which keeps latency low and the server cheap.
+## How a call connects
+
+```mermaid
 sequenceDiagram
-    participant A as Browser A (caller)
-    participant S as Node.js + Socket.IO<br/>(signaling only)
-    participant B as Browser B (joiner)
-    participant DB as MongoDB
+    participant A as Host
+    participant S as Express and Socket.IO
+    participant B as Guest
+    A->>S: Create room and join
+    B->>S: Join with shared ID
+    S->>A: Guest connected
+    A->>S: SDP offer
+    S->>B: Forward offer
+    B->>S: SDP answer
+    S->>A: Forward answer
+    A-->>B: WebRTC audio and video
+    B-->>A: WebRTC audio and video
+```
 
-    A->>S: POST /create-room
-    S->>DB: save Meeting { roomId: uuid }
-    A->>S: join-room(roomId)
-    S->>S: socket.join(roomId)
-    B->>S: join-room(roomId)
-    S->>A: user-connected
-    A->>A: createOffer()
-    A->>S: offer { sdp }
-    S->>B: offer { sdp }
-    B->>B: setRemoteDescription + createAnswer()
-    B->>S: answer { sdp }
-    S->>A: answer { sdp }
-    A<->B: ice-candidate (via S, relayed both ways)
-    A<->B: 🔊🎥 media flows P2P (server out of the loop)
-    A->>S: send-message { roomId, user, message }
-    S->>B: receive-message
-Socket.IO event contract
-Event
-Direction
-Payload
-Purpose
-join-room
-client → server
-(roomId, userId)
-Join the Socket.IO room; triggers user-connected for existing peers
-user-connected
-server → room
-(userId)
-A new peer joined — existing peer creates the WebRTC offer
-offer
-both ways (relayed)
-{ offer: RTCSessionDescription }
-SDP offer
-answer
-both ways (relayed)
-{ answer: RTCSessionDescription }
-SDP answer
-ice-candidate
-both ways (relayed)
-{ candidate: RTCIceCandidate }
-NAT traversal candidate
-user-disconnected
-server → room
-(userId)
-A peer left / socket dropped
-send-message
-client → server
-{ roomId, user, message }
-Chat message
-receive-message
-server → room
-{ user, message }
-Broadcast chat message
+Socket.IO relays connection details, including ICE candidates, and carries chat. WebRTC sends media between browsers. MongoDB stores users and meeting membership.
 
-📁 Project Structure
-talkora/
-├── app.js              # Express setup, session, MongoDB connect, Socket.IO signaling
-├── routes/
-│   ├── auth.js         # register / login / logout
-│   └── meeting.js      # dashboard, create-room, join-room, room view
-├── models/
-│   ├── User.js         # name, email (unique), password hash
-│   └── Meeting.js      # roomId, createdBy, joinedUsers
-├── views/              # EJS templates: login, register, dashboard, room
-├── public/
-│   ├── js/room.js      # WebRTC peer connection + Socket.IO client logic
-│   └── css/style.css
-├── .env.example        # required environment variables
-└── package.json
+The dashboard lets signed-in users join by room ID. Treat the ID as an invitation. The socket checks membership at join time, then uses the session name and joined room for chat. The browser displays messages as text.
 
-🚀 Getting Started
-Prerequisites
-Node.js 18+
-MongoDB (local or MongoDB Atlas free tier)
-1. Clone and install
+## Run locally
+
+Use Node.js 22.12+ and a running MongoDB instance.
+
+```sh
 git clone https://github.com/Anup3262/talkora.git
 cd talkora
 npm install
-2. Configure environment
-cp .env.example .env
-# then edit .env with your values
-Variable
-Required
-Example
-MONGO_URI
-✅
-mongodb://localhost:27017/talkora
-PORT
-❌ (default 3000)
-3000
-SESSION_SECRET
-✅
-a long random string
-Generate a secret with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-3. Run
-npm run dev   # with auto-reload (nodemon)
-# or
-npm start
-Open http://localhost:3000 → register → create a room → share the room ID → the other person joins at the same URL after logging in.
-Note: browsers require HTTPS (or localhost) for camera/mic access. For testing across devices on a LAN, serve over HTTPS or use a tunnel like ngrok.
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Create a local `.env` file. Use the generated value for the required session secret and keep it out of version control.
+
+```dotenv
+MONGO_URI=mongodb://127.0.0.1:27017/talkora
+SESSION_SECRET=replace_with_the_generated_value
+PORT=3000
+```
+
+Run `npm start` and open [Talkora](http://localhost:3000).
+
+## Verify a call
+
+1. Register two accounts in separate browser profiles. Allow camera and microphone access.
+2. Create a room in the first profile. Copy its ID and enter it on the second dashboard.
+3. Check both video feeds, toggle mute and send a message with Enter. Confirm the sender's name appears in both windows.
+4. Leave the meeting and confirm it appears in the dashboard history.
+
+Run `node --test test/roomSocket.test.js` for isolated room and chat tests. These use simulated sockets and require no database.
+
+## Limits
+
+- The client manages one peer connection. Group calls are outside the current design.
+- The client uses STUN only. Some networks require a TURN relay.
+- Camera and microphone access requires localhost or HTTPS. Use HTTPS when testing across devices.
+- Sessions use the default in-memory store. Restarting the server signs users out.
