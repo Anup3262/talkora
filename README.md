@@ -55,6 +55,8 @@ Run `npm start` and open [Talkora](http://localhost:3000).
 
 ## Verify a call
 
+Run `npm test` for unit tests and `npm run test:e2e` for a two-browser call with simulated devices and a temporary MongoDB database. See the [step-by-step testing guide](docs/testing.md) for setup, real-device checks and debugging.
+
 1. Register two accounts in separate browser profiles. Allow camera and microphone access.
 2. Create a room in the first profile. Copy its ID and enter it on the second dashboard.
 3. Check both video feeds, toggle mute and send a message with Enter. Confirm the sender's name appears in both windows.

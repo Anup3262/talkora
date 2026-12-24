@@ -45,6 +45,6 @@ io.on("connection", (socket) => bindRoom(socket, io, Meeting));
 
 const PORT = process.env.PORT || 3000;
 
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+server.listen(PORT, process.env.NODE_ENV === "test" ? "127.0.0.1" : undefined, () => {
+  console.log(`Server running on port ${server.address().port}`);
 });

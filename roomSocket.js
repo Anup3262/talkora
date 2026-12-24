@@ -29,6 +29,7 @@ function bindRoom(socket, io, Meeting) {
       socket.once("disconnect", () => {
         socket.to(channel).emit("user-disconnected", user.id);
       });
+      socket.emit("room-ready");
       socket.to(channel).emit("user-connected", user.id);
     } catch (error) {
       console.error("Room join failed", error.message);

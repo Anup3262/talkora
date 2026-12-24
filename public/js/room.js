@@ -6,6 +6,29 @@ const remoteVideo = document.getElementById("remoteVideo");
 
 let localStream;
 let peerConnection;
+let roomReady = false;
+
+function closePeer() {
+  peerConnection?.close();
+  peerConnection = null;
+  remoteVideo.srcObject = null;
+}
+
+socket.on("user-disconnected", () => {
+  closePeer();
+  document.getElementById("mediaStatus").textContent = "Your guest left the meeting.";
+});
+
+socket.on("disconnect", () => {
+  roomReady = false;
+  closePeer();
+  document.getElementById("mediaStatus").textContent = "Reconnecting…";
+});
+
+socket.on("room-ready", () => {
+  roomReady = true;
+  document.getElementById("mediaStatus").textContent = "";
+});
 
 const servers = {
   iceServers: [
@@ -36,6 +59,7 @@ async function init() {
 }
 
 function createPeerConnection() {
+  closePeer();
   peerConnection = new RTCPeerConnection(servers);
 
   localStream.getTracks().forEach((track) => {
@@ -43,6 +67,7 @@ function createPeerConnection() {
   });
 
   peerConnection.ontrack = (event) => {
+    document.getElementById("mediaStatus").textContent = "";
     remoteVideo.srcObject = event.streams[0];
   };
 
@@ -120,7 +145,7 @@ async function copyRoomId(button) {
 function sendMessage() {
   const input = document.getElementById("messageInput");
   const message = input.value.trim();
-  if (!message || !socket.connected) return;
+  if (!message || !roomReady) return;
   socket.emit("send-message", { message });
   input.value = "";
 }
