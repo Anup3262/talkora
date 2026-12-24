@@ -69,7 +69,15 @@ Run `node --test test/roomSocket.test.js` for isolated room and chat tests. Thes
 - The client manages one peer connection. Group calls are outside the current design.
 - The client uses STUN only. Some networks require a TURN relay.
 - Camera and microphone access requires localhost or HTTPS. Use HTTPS when testing across devices.
-- Sessions use the default in-memory store. Restarting the server signs users out.
+- Sessions are stored in MongoDB. Production cookies require HTTPS.
+
+## Deploy the portfolio demo
+
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/Anup3262/talkora/tree/codex/portfolio-polish)
+
+The [blueprint](render.yaml) selects a single free web service and generates the session secret. Use a dedicated database and set MONGO_URI in Render only. Include the database name in the URI and allow the service's outbound addresses in Atlas. Do not commit secrets. The service checks MongoDB at /health. Auto-deploys are disabled.
+
+After deployment, verify /health, sign up with two test accounts on separate devices, then test calls and chat on the public HTTPS URL. The local database is separate.
 
 
 ## Design credits

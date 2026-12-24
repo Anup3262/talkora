@@ -80,6 +80,7 @@ async function call() {
         MONGO_URI: db.getUri("talkora_e2e") },
     });
     const base = await ready(child);
+    assert.equal((await fetch(base + "/health")).status, 200);
     browser = await chromium.launch({
       channel: process.env.TALKORA_BROWSER || "chrome",
       args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
