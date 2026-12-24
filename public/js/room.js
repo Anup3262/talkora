@@ -1,3 +1,4 @@
+const ROOM_ID = document.querySelector("[data-room-id]").dataset.roomId;
 const socket = io();
 
 const localVideo = document.getElementById("localVideo");
@@ -5,6 +6,29 @@ const remoteVideo = document.getElementById("remoteVideo");
 
 let localStream;
 let peerConnection;
+let roomReady = false;
+
+function closePeer() {
+  peerConnection?.close();
+  peerConnection = null;
+  remoteVideo.srcObject = null;
+}
+
+socket.on("user-disconnected", () => {
+  closePeer();
+  document.getElementById("mediaStatus").textContent = "Your guest left the meeting.";
+});
+
+socket.on("disconnect", () => {
+  roomReady = false;
+  closePeer();
+  document.getElementById("mediaStatus").textContent = "Reconnecting…";
+});
+
+socket.on("room-ready", () => {
+  roomReady = true;
+  document.getElementById("mediaStatus").textContent = "";
+});
 
 const servers = {
   iceServers: [
@@ -22,15 +46,20 @@ async function init() {
     });
 
     localVideo.srcObject = localStream;
+    document.getElementById("mediaStatus").textContent = "";
+    document.querySelectorAll(".controls button:disabled").forEach(button => {
+      button.disabled = false;
+    });
 
-    socket.emit("join-room", ROOM_ID, USER_ID);
+    if (socket.connected) socket.emit("join-room", ROOM_ID);
   } catch (error) {
-    alert("Camera or microphone permission denied");
+    document.getElementById("mediaStatus").textContent = "Camera or microphone unavailable. Check device permissions and reload.";
     console.log(error);
   }
 }
 
 function createPeerConnection() {
+  closePeer();
   peerConnection = new RTCPeerConnection(servers);
 
   localStream.getTracks().forEach((track) => {
@@ -38,6 +67,7 @@ function createPeerConnection() {
   });
 
   peerConnection.ontrack = (event) => {
+    document.getElementById("mediaStatus").textContent = "";
     remoteVideo.srcObject = event.streams[0];
   };
 
@@ -90,48 +120,59 @@ socket.on("ice-candidate", async (data) => {
   }
 });
 
-function toggleMic() {
-  const audioTrack = localStream.getAudioTracks()[0];
-  audioTrack.enabled = !audioTrack.enabled;
+function toggleMic(button) {
+  const track = localStream.getAudioTracks()[0];
+  track.enabled = !track.enabled;
+  button.textContent = track.enabled ? "Mute mic" : "Unmute mic";
 }
 
-function toggleCamera() {
-  const videoTrack = localStream.getVideoTracks()[0];
-  videoTrack.enabled = !videoTrack.enabled;
+function toggleCamera(button) {
+  const track = localStream.getVideoTracks()[0];
+  track.enabled = !track.enabled;
+  button.textContent = track.enabled ? "Turn camera off" : "Turn camera on";
 }
 
-function copyRoomId() {
-  navigator.clipboard.writeText(ROOM_ID);
-  alert("Room ID copied");
+async function copyRoomId(button) {
+  try {
+    await navigator.clipboard.writeText(ROOM_ID);
+    button.textContent = "Copied!";
+    setTimeout(() => { button.textContent = "Copy room ID"; }, 2000);
+  } catch {
+    document.getElementById("mediaStatus").textContent = "Select the room ID above to copy it manually.";
+  }
 }
 
 function sendMessage() {
-
-    const input =
-      document.getElementById("messageInput");
-
-    const message = input.value;
-
-    socket.emit("send-message", {
-        roomId: ROOM_ID,
-        user: USER_ID,
-        message
-    });
-
-    input.value = "";
+  const input = document.getElementById("messageInput");
+  const message = input.value.trim();
+  if (!message || !roomReady) return;
+  socket.emit("send-message", { message });
+  input.value = "";
 }
 
-socket.on("receive-message", (data) => {
+function addMessage(user, message) {
+  const row = document.createElement("p");
+  const sender = document.createElement("b");
+  sender.textContent = user;
+  row.append(sender, ": ", message);
+  document.getElementById("messages").append(row);
+}
 
-    const messages =
-      document.getElementById("messages");
+socket.on("receive-message", ({ user, message }) => addMessage(user, message));
+socket.on("connect", () => {
+  if (localStream) socket.emit("join-room", ROOM_ID);
+});
+socket.on("room-error", () => {
+  addMessage("Talkora", "Unable to join. Enter the room ID from your dashboard.");
+});
+socket.on("connect_error", () => {
+  addMessage("Talkora", "Connection failed. Check your network and sign in again.");
+});
 
-    messages.innerHTML += `
-        <p>
-          <b>${data.user}</b> :
-          ${data.message}
-        </p>
-    `;
+const input = document.getElementById("messageInput");
+input.maxLength = 2000;
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.isComposing) sendMessage();
 });
 
 init();

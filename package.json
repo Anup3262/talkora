@@ -5,19 +5,25 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "test": "node --test test/roomSocket.test.js",
+    "test:e2e": "node test/call.e2e.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "connect-mongo": "^5.1.0",
     "dotenv": "^17.2.3",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.18.2",
     "mongoose": "^8.18.1",
     "socket.io": "^4.8.1",
     "uuid": "^13.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10"
+    "mongodb-memory-server-core": "^10.4.3",
+    "nodemon": "^3.1.10",
+    "playwright": "^1.66.1"
   }
 }

@@ -6,7 +6,7 @@ const User = require("../models/User");
 const router = express.Router();
 
 router.get("/", (req, res) => {
-  res.redirect("/login");
+  res.render("welcome");
 });
 
 router.get("/register", (req, res) => {

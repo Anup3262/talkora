@@ -1,52 +1,36 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Talkora Room</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeting | Talkora</title>
+  <link rel="icon" href="/mark.svg">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <nav>
-    <h2>Talkora Room</h2>
+    <a class="brand" href="/dashboard"><img src="/mark.svg" alt="">Talkora</a>
     <a href="/dashboard">Dashboard</a>
   </nav>
-
-  <div class="room-container">
-    <h3>Room ID: <%= roomId %></h3>
-
+  <main class="room-container" data-room-id="<%= roomId %>">
+    <h1>Room ID: <%= roomId %></h1>
+    <p role="status" id="mediaStatus">Connecting camera and microphone…</p>
     <div class="video-grid">
-      <video id="localVideo" autoplay muted playsinline></video>
-      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" aria-label="Your camera" autoplay muted playsinline></video>
+      <video id="remoteVideo" aria-label="Guest camera" autoplay playsinline></video>
     </div>
-
-<div class="chat-box">
-    <div id="messages"></div>
-
-    <input
-      type="text"
-      id="messageInput"
-      placeholder="Type message..."
-    >
-
-    <button onclick="sendMessage()">
-        Send
-    </button>
-</div>
-
+    <div class="chat-box">
+      <div id="messages" role="log" aria-label="Chat"></div>
+      <input type="text" id="messageInput" aria-label="Message" placeholder="Type a message">
+      <button onclick="sendMessage()">Send</button>
+    </div>
     <div class="controls">
-    <button onclick="toggleMic()">🎤 Mic</button>
-    <button onclick="toggleCamera()">📹 Camera</button>
-    <button onclick="copyRoomId()">📋 Copy Room ID</button>
-    <button onclick="window.location='/dashboard'">
-        🚪 Leave Meeting
-    </button>
-</div>
-  </div>
-
-  <script>
-    const ROOM_ID = "<%= roomId %>";
-    const USER_ID = "<%= user.id %>";
-  </script>
-
+      <button disabled onclick="toggleMic(this)">Mute mic</button>
+      <button disabled onclick="toggleCamera(this)">Turn camera off</button>
+      <button onclick="copyRoomId(this)">Copy room ID</button>
+      <button class="leave" onclick="window.location='/dashboard'">Leave meeting</button>
+    </div>
+  </main>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/room.js"></script>
 </body>

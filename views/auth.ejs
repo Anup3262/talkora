@@ -1,0 +1,66 @@
+<%
+  const welcome = mode === 'welcome';
+  const signup = mode === 'register';
+  const action = signup ? 'Sign up' : 'Log in';
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= welcome ? 'Video calls and chat' : action %> | Talkora</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth">
+  <main class="stage">
+    <a class="brand" href="/"><img src="/mark.svg" alt="">Talkora</a>
+    <section class="panel <%= mode %>">
+      <div class="portraits" aria-hidden="true">
+        <img src="/portraits/1520813792240-56fc4a3765a7.jpg" alt="">
+        <img src="/portraits/1500648767791-00dcc994a43e.jpg" alt="">
+        <img src="/portraits/1534528741775-53994a69daeb.jpg" alt="">
+        <img src="/portraits/1527980965255-d3b416303d12.jpg" alt="">
+        <img src="/portraits/1488426862026-3ee34a7d66df.jpg" alt="">
+        <img src="/portraits/1506794778202-cad84cf45f1d.jpg" alt="">
+        <img src="/portraits/1531123897727-8f129e1688ce.jpg" alt="">
+        <img src="/portraits/1507003211169-0a1dd7228f2d.jpg" alt="">
+        <img src="/portraits/1524504388940-b1c1722653e1.jpg" alt="">
+        <img src="/portraits/1535713875002-d1d0cf377fde.jpg" alt="">
+        <img src="/portraits/1534751516642-a1af1ef26a56.jpg" alt="">
+        <img src="/portraits/1501196354995-cbb51c65aaea.jpg" alt="">
+        <img src="/portraits/1544005313-94ddf0286df2.jpg" alt="">
+      </div>
+      <div class="panel-body">
+        <a class="symbol" href="/" aria-label="Talkora home"><img src="/mark.svg" alt=""></a>
+        <% if (welcome) { %>
+          <h1>One room.<br>Face to face.</h1>
+          <a class="pill" href="/register">Sign up free</a>
+          <a class="pill outline" href="/login">Log in</a>
+        <% } else { %>
+          <h1><%= signup ? 'Join Talkora' : 'Log in to Talkora' %></h1>
+          <% if (error) { %><p role="alert"><%= error %></p><% } %>
+          <form action="/<%= mode %>" method="post">
+            <% if (signup) { %>
+              <label for="name">Full name</label>
+              <input id="name" name="name" autocomplete="name" placeholder="Your name" required>
+            <% } %>
+            <label for="email">Email address</label>
+            <input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+            <label for="password">Password</label>
+            <div class="secret">
+              <input id="password" type="password" name="password" autocomplete="<%= signup ? 'new' : 'current' %>-password" placeholder="Password" required>
+              <button type="button" aria-controls="password" aria-label="Show password" hidden>Show</button>
+            </div>
+            <button type="submit"><%= action %></button>
+          </form>
+          <p><%= signup ? 'Already have an account?' : 'New to Talkora?' %>
+            <a href="<%= signup ? '/login' : '/register' %>"><%= signup ? 'Log in' : 'Sign up free' %></a>
+          </p>
+          <script src="/js/password.js"></script>
+        <% } %>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
