@@ -4,6 +4,12 @@ One-to-one video calls with in-call chat. Create a room, share its ID and talk f
 
 [Browser WebRTC client](public/js/room.js) · [Room events](roomSocket.js) · [Session setup](app.js)
 
+![Talkora dashboard with sample data](docs/dashboard.png)
+
+[Watch the interface walkthrough](docs/walkthrough.mp4) · [Sign in](docs/login.png) · [Registration](docs/register.png)
+
+Captured from the local interface using fictional data. The silent video shows navigation and form entry with simulated responses.
+
 ## How a call connects
 
 ```mermaid

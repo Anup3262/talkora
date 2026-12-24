@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Talkora Room</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -19,11 +21,11 @@
     </div>
 
 <div class="chat-box">
-    <div id="messages"></div>
+    <div id="messages" role="log" aria-label="Chat"></div>
 
     <input
       type="text"
-      id="messageInput"
+      id="messageInput" aria-label="Message"
       placeholder="Type message..."
     >
 
