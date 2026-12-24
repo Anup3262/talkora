@@ -18,13 +18,18 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static("public"));
 
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET || "secret",
-    resave: false,
-    saveUninitialized: false,
-  })
-);
+if (!process.env.SESSION_SECRET) throw new Error("SESSION_SECRET is required");
+const sessionMiddleware = session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+});
+app.use(sessionMiddleware);
+io.engine.use(sessionMiddleware);
+io.use((socket, next) => {
+  if (!socket.request.session?.user?.id) return next(new Error("Login required"));
+  next();
+});
 
 mongoose
   .connect(process.env.MONGO_URI)
@@ -34,35 +39,9 @@ mongoose
 app.use("/", authRoutes);
 app.use("/", meetingRoutes);
 
-io.on("connection", (socket) => {
-  socket.on("join-room", (roomId, userId) => {
-    socket.join(roomId);
-    socket.to(roomId).emit("user-connected", userId);
-
-    socket.on("send-message", (data) => {
-    io.to(data.roomId).emit("receive-message", {
-        user: data.user,
-        message: data.message
-    });
-});
-
-    socket.on("offer", (data) => {
-      socket.to(roomId).emit("offer", data);
-    });
-
-    socket.on("answer", (data) => {
-      socket.to(roomId).emit("answer", data);
-    });
-
-    socket.on("ice-candidate", (data) => {
-      socket.to(roomId).emit("ice-candidate", data);
-    });
-
-    socket.on("disconnect", () => {
-      socket.to(roomId).emit("user-disconnected", userId);
-    });
-  });
-});
+const Meeting = require("./models/Meeting");
+const bindRoom = require("./roomSocket");
+io.on("connection", (socket) => bindRoom(socket, io, Meeting));
 
 const PORT = process.env.PORT || 3000;
 
