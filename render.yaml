@@ -2,7 +2,7 @@ services:
   - type: web
     name: talkora-anup3262
     runtime: node
-    branch: codex/portfolio-polish
+    branch: main
     plan: free
     autoDeployTrigger: off
     buildCommand: npm ci --omit=dev
