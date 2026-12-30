@@ -73,7 +73,7 @@ Run `node --test test/roomSocket.test.js` for isolated room and chat tests. Thes
 
 ## Deploy the portfolio demo
 
-[Deploy to Render](https://render.com/deploy?repo=https://github.com/Anup3262/talkora/tree/codex/portfolio-polish)
+[Deploy to Render](https://render.com/deploy?repo=https://github.com/Anup3262/talkora/tree/main)
 
 The [blueprint](render.yaml) selects a single free web service and generates the session secret. Use a dedicated database and set MONGO_URI in Render only. Include the database name in the URI and allow the service's outbound addresses in Atlas. Do not commit secrets. The service checks MongoDB at /health. Auto-deploys are disabled.
 
