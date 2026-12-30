@@ -11,18 +11,18 @@
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "connect-mongo": "^5.1.0",
+    "connect-mongo": "^6.0.0",
     "dotenv": "^17.2.3",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.18.2",
-    "mongoose": "^8.18.1",
+    "mongoose": "^9.13.6",
     "socket.io": "^4.8.1",
     "uuid": "^13.0.0"
   },
   "devDependencies": {
-    "mongodb-memory-server-core": "^10.4.3",
+    "mongodb-memory-server-core": "^12.1.0",
     "nodemon": "^3.1.10",
     "playwright": "^1.66.1"
   }
