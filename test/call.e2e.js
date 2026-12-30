@@ -80,7 +80,19 @@ async function call() {
         MONGO_URI: db.getUri("talkora_e2e") },
     });
     const base = await ready(child);
-    assert.equal((await fetch(base + "/health")).status, 200);
+    const live = await fetch(base + "/live");
+    assert.equal(live.status, 200, "/live HTTP status");
+    const { status, uptime } = await live.json();
+    assert.equal(status, "ok", "/live status");
+    assert.ok(Number.isInteger(uptime) && uptime >= 0, "/live uptime in whole seconds");
+
+    for (const endpoint of ["/ready", "/health"]) {
+      const response = await fetch(base + endpoint);
+      assert.equal(response.status, 200, endpoint + " HTTP status");
+      const body = await response.json();
+      assert.equal(body.status, "ready", endpoint + " status");
+      assert.equal(body.database, "connected", endpoint + " database");
+    }
     browser = await chromium.launch({
       channel: process.env.TALKORA_BROWSER || "chrome",
       args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
