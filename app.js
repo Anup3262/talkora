@@ -14,21 +14,48 @@ const { Server } = require("socket.io");
 const authRoutes = require("./routes/auth");
 const meetingRoutes = require("./routes/meeting");
 
-const MongoStore = require("connect-mongo");
+const { MongoStore } = require("connect-mongo");
 const { rateLimit } = require("express-rate-limit");
 const production = process.env.NODE_ENV === "production";
 const app = express();
 app.disable("x-powered-by");
 if (production) app.set("trust proxy", 1);
-app.get("/health", async (req, res) => {
-  try {
-    if (mongoose.connection.readyState !== 1) return res.sendStatus(503);
-    await mongoose.connection.db.admin().ping();
-    res.sendStatus(200);
-  } catch {
-    res.sendStatus(503);
-  }
+
+// Server liveness check
+app.get("/live", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    uptime: Math.floor(process.uptime())
+  });
 });
+
+// Database readiness check
+const readinessCheck = async (req, res) => {
+  try {
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        status: "unavailable",
+        database: "disconnected"
+      });
+    }
+
+    await mongoose.connection.db.admin().ping();
+
+    return res.status(200).json({
+      status: "ready",
+      database: "connected"
+    });
+  } catch {
+    return res.status(503).json({
+      status: "unavailable",
+      database: "unreachable"
+    });
+  }
+};
+
+app.get("/ready", readinessCheck);
+app.get("/health", readinessCheck);
+
 const server = http.createServer(app);
 const io = new Server(server);
 
