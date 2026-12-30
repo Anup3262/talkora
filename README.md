@@ -53,6 +53,33 @@ PORT=3000
 
 Run `npm start` and open [Talkora](http://localhost:3000).
 
+## Health checks
+
+Send a GET request to any of these endpoints without signing in.
+
+| Endpoint | What it checks | Example HTTP 200 response |
+| --- | --- | --- |
+| `/live` | The server can respond. Uptime is measured in whole seconds since the Node.js process started. | `{"status":"ok","uptime":53}` |
+| `/ready` | Mongoose is connected and MongoDB responds to a ping. | `{"status":"ready","database":"connected"}` |
+| `/health` | Same check as `/ready`. The [Render blueprint](render.yaml) uses this path. | `{"status":"ready","database":"connected"}` |
+
+With the server running locally, use a second terminal to see the HTTP status and response body:
+
+```sh
+curl -i http://127.0.0.1:3000/live
+curl -i http://127.0.0.1:3000/ready
+curl -i http://127.0.0.1:3000/health
+```
+
+In Windows PowerShell, use `curl.exe` in place of `curl`.
+
+If `/live` returns 200 but `/ready` or `/health` returns **503**, check the JSON response:
+
+- `{"status":"unavailable","database":"disconnected"}` means Mongoose has no active connection.
+- `{"status":"unavailable","database":"unreachable"}` means the database ping failed.
+
+If none of the endpoints respond, check the startup logs. [Talkora](app.js) starts listening only after the initial MongoDB connection succeeds.
+
 ## Verify a call
 
 Run `npm test` for unit tests and `npm run test:e2e` for a two-browser call with simulated devices and a temporary MongoDB database. See the [step-by-step testing guide](docs/testing.md) for setup, real-device checks and debugging.
